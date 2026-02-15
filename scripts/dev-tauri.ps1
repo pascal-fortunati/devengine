@@ -43,7 +43,7 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
   Write-Error "cargo introuvable. Installe Rust (rustup) ou ajoute cargo au PATH."
 }
 
-$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")²
+$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $cargoTargetDir = Join-Path $repoRoot "src-tauri\\target"
 $env:CARGO_TARGET_DIR = $cargoTargetDir
 
