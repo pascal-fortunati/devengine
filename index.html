@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevEngine</title>
+    <script>
+      (() => {
+        try {
+          const pref = window.localStorage.getItem("devengine.theme");
+          const theme =
+            pref === "light" || pref === "dark"
+              ? pref
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.classList.toggle("dark", theme === "dark");
+        } catch {}
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #f7fbff;
+      }
+      html.dark,
+      html.dark body {
+        background: #0b1220;
+      }
+
+      /* Splash Screen */
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f1f8ff 0%, #e6f6ff 100%);
+        z-index: 9999;
+        overflow: hidden;
+      }
+
+      html.dark #boot-splash {
+        background: linear-gradient(135deg, #0b1220 0%, #0f1829 100%);
+      }
+
+      /* Animated gradient circles in background */
+      #boot-splash::before,
+      #boot-splash::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.15;
+        animation: float 8s ease-in-out infinite;
+      }
+
+      #boot-splash::before {
+        width: 600px;
+        height: 600px;
+        background: linear-gradient(135deg, #0284c7, #38bdf8);
+        top: -200px;
+        right: -200px;
+        animation-delay: 0s;
+      }
+
+      #boot-splash::after {
+        width: 500px;
+        height: 500px;
+        background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+        bottom: -150px;
+        left: -150px;
+        animation-delay: 2s;
+      }
+
+      @keyframes float {
+        0%, 100% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(30px, -30px) scale(1.1);
+        }
+      }
+
+      /* Logo container */
+      .boot-logo-container {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+        animation: fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes fadeInScale {
+        0% {
+          opacity: 0;
+          transform: scale(0.9) translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* Logo circle with glow */
+      .boot-logo-circle {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Pulsing ring animation */
+      .boot-logo-circle::before {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0284c7, #38bdf8);
+        opacity: 0.3;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          transform: scale(1);
+          opacity: 0.3;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 0.15;
+        }
+      }
+
+      /* Inner circle */
+      .boot-logo-circle::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(56, 189, 248, 0.05));
+        border: 2px solid rgba(2, 132, 199, 0.2);
+        backdrop-filter: blur(10px);
+      }
+
+      html.dark .boot-logo-circle::after {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(14, 165, 233, 0.08));
+        border-color: rgba(56, 189, 248, 0.3);
+      }
+
+      /* Logo image */
+      .boot-logo-img {
+        position: relative;
+        z-index: 1;
+        width: 90px;
+        height: 90px;
+        object-fit: contain;
+        animation: float-logo 3s ease-in-out infinite;
+      }
+
+      @keyframes float-logo {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      /* Brand text */
+      .boot-brand-text {
+        text-align: center;
+        animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+      }
+
+      @keyframes fadeInUp {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .boot-title {
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      }
+
+      .boot-title span:first-child {
+        color: #0b1220;
+      }
+
+      html.dark .boot-title span:first-child {
+        color: #e6f6ff;
+      }
+
+      .boot-title span:last-child {
+        background: linear-gradient(135deg, #0284c7, #38bdf8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .boot-subtitle {
+        font-size: 15px;
+        color: #64748b;
+        font-weight: 500;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      }
+
+      html.dark .boot-subtitle {
+        color: #94a3b8;
+      }
+
+      /* Loading indicator */
+      .boot-loading {
+        margin-top: 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s backwards;
+      }
+
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      /* Progress bar */
+      .boot-progress-container {
+        width: 200px;
+        height: 4px;
+        background: rgba(2, 132, 199, 0.1);
+        border-radius: 9999px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      html.dark .boot-progress-container {
+        background: rgba(56, 189, 248, 0.15);
+      }
+
+      .boot-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #0284c7, #38bdf8, #0ea5e9);
+        background-size: 200% 100%;
+        border-radius: 9999px;
+        animation: progress 1.5s ease-in-out infinite;
+      }
+
+      @keyframes progress {
+        0% {
+          width: 0%;
+          background-position: 0% 50%;
+        }
+        50% {
+          width: 70%;
+          background-position: 100% 50%;
+        }
+        100% {
+          width: 100%;
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Loading text */
+      .boot-loading-text {
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+        animation: pulse-text 2s ease-in-out infinite;
+      }
+
+      html.dark .boot-loading-text {
+        color: #94a3b8;
+      }
+
+      @keyframes pulse-text {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+
+      /* Dots animation */
+      .boot-dots {
+        display: inline-flex;
+        gap: 4px;
+        margin-left: 4px;
+      }
+
+      .boot-dot {
+        width: 4px;
+        height: 4px;
+        background: currentColor;
+        border-radius: 50%;
+        animation: dotPulse 1.4s ease-in-out infinite;
+      }
+
+      .boot-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .boot-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes dotPulse {
+        0%, 100% {
+          opacity: 0.3;
+          transform: scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
+      /* Version badge */
+      .boot-version {
+        position: absolute;
+        bottom: 32px;
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+        opacity: 0.6;
+        font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "Courier New", monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-splash">
+      <div class="boot-logo-container">
+        <!-- Logo Circle -->
+        <div class="boot-logo-circle">
+          <img src="./src/assets/img/logo_top.png" alt="DevEngine" class="boot-logo-img" />
+        </div>
+
+        <!-- Brand Text -->
+        <div class="boot-brand-text">
+          <div class="boot-title">
+            <span>Dev</span><span>Engine</span>
+          </div>
+          <div class="boot-subtitle">Local Development Environment</div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="boot-loading">
+          <div class="boot-progress-container">
+            <div class="boot-progress-bar"></div>
+          </div>
+          <div class="boot-loading-text">
+            Chargement de l'application
+            <span class="boot-dots">
+              <span class="boot-dot"></span>
+              <span class="boot-dot"></span>
+              <span class="boot-dot"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Version -->
+      <div class="boot-version">v1.0.0-beta</div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
